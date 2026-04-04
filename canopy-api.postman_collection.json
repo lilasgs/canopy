@@ -1,0 +1,818 @@
+{
+	"info": {
+		"_postman_id": "canopy-api-collection",
+		"name": "Canopy API",
+		"description": "Canopy — Open-source code push for Flutter.\n\nSelf-hosted. No engine fork.\n\n## Auth\n1. Register or login → get Bearer token\n2. Use `Authorization: Bearer <token>` for all management endpoints\n3. Device-facing endpoints (check, download, analytics, flags) are public\n\n## Flow\n1. Register/login → get token\n2. Create an app\n3. Upload a release (multipart)\n4. Upload a patch (multipart)\n5. Devices check for updates → download → verify → apply on restart",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "app_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "release_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "patch_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "device_id",
+			"value": "device-test-001",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Health",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "Simple health check. Returns `ok` if the server is running."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const res = pm.response.json();",
+									"    pm.collectionVariables.set('token', res.token);",
+									"    console.log('Registered:', res.user.email);",
+									"    console.log('Token:', res.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"you@example.com\",\n    \"password\": \"yourpassword\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "register"]
+						},
+						"description": "Create a new user account.\n\n**Public endpoint.**\n\nPassword must be at least 8 characters. Returns a Bearer token (valid 30 days)."
+					},
+					"response": [
+						{
+							"name": "201 Created",
+							"status": "Created",
+							"code": 201,
+							"body": "{\n    \"token\": \"5cd9d9bf35a6fc4d3799fe47ecb0e19e2db1aac34c128ba51047ea346e2040db\",\n    \"user\": {\n        \"id\": \"dbcfe942-f49e-49e8-b9ba-3931c5e27f75\",\n        \"email\": \"you@example.com\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const res = pm.response.json();",
+									"    pm.collectionVariables.set('token', res.token);",
+									"    console.log('Logged in:', res.user.email);",
+									"    console.log('Token:', res.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"you@example.com\",\n    \"password\": \"yourpassword\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Authenticate with email and password.\n\n**Public endpoint.**\n\nReturns a Bearer token (valid 30 days)."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"token\": \"5cd9d9bf35a6fc4d3799fe47ecb0e19e2db1aac34c128ba51047ea346e2040db\",\n    \"user\": {\n        \"id\": \"dbcfe942-f49e-49e8-b9ba-3931c5e27f75\",\n        \"email\": \"you@example.com\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Current User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "me"]
+						},
+						"description": "Get the currently authenticated user.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"id\": \"dbcfe942-f49e-49e8-b9ba-3931c5e27f75\",\n    \"email\": \"you@example.com\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Apps",
+			"item": [
+				{
+					"name": "Create App",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const res = pm.response.json();",
+									"    pm.collectionVariables.set('app_id', res.id);",
+									"    console.log('App created:', res.name);",
+									"    console.log('App ID:', res.id);",
+									"    console.log('API Key (for devices):', res.api_key);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"my-flutter-app\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/apps",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "apps"]
+						},
+						"description": "Register a new app. Returns the app ID and an API key (for device auth).\n\n**Requires** `Authorization: Bearer <token>` header.\n\nThe app is owned by the authenticated user."
+					},
+					"response": [
+						{
+							"name": "201 Created",
+							"status": "Created",
+							"code": 201,
+							"body": "{\n    \"id\": \"a31821f6-48dd-4a6d-b634-042e03d1ac94\",\n    \"name\": \"my-flutter-app\",\n    \"api_key\": \"cnpy_560e7d717bc24b37a6c9c9c03d2cafcc\",\n    \"created_at\": \"2026-04-04T03:12:15.760248+00:00\"\n}"
+						}
+					]
+				},
+				{
+					"name": "List Apps",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/apps",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "apps"]
+						},
+						"description": "List all apps owned by the authenticated user.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				},
+				{
+					"name": "Get App",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/apps/{{app_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "apps", "{{app_id}}"]
+						},
+						"description": "Get details of a specific app.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete App",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/apps/{{app_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "apps", "{{app_id}}"]
+						},
+						"description": "Delete an app and all associated data (releases, patches, rollouts, flags).\n\n**Requires** `Authorization: Bearer <token>` header.\n\nReturns 204 No Content."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Releases",
+			"item": [
+				{
+					"name": "Create Release",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const res = pm.response.json();",
+									"    pm.collectionVariables.set('release_id', res.id);",
+									"    console.log('Release created:', res.version, '(' + res.platform + ')');",
+									"    console.log('Release ID:', res.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "metadata",
+									"value": "{\n    \"app_id\": \"{{app_id}}\",\n    \"version\": \"1.0.0\",\n    \"platform\": \"android\",\n    \"flutter_version\": \"3.27.0\"\n}",
+									"type": "text"
+								},
+								{
+									"key": "artifact",
+									"type": "file",
+									"src": "",
+									"description": "The Flutter build artifact (libapp.so for Android)"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/releases",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "releases"]
+						},
+						"description": "Upload a new release build artifact.\n\n**Requires** `Authorization: Bearer <token>` header.\n\n**Multipart form:**\n- `metadata` (text) — JSON with app_id, version, platform, flutter_version\n- `artifact` (file) — The Flutter build output (libapp.so)"
+					},
+					"response": []
+				},
+				{
+					"name": "List Releases",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/releases/{{app_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "releases", "{{app_id}}"]
+						},
+						"description": "List all releases for an app.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Release",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/release/{{release_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "release", "{{release_id}}"]
+						},
+						"description": "Get a single release by ID with patch count.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Release",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/releases/{{release_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "releases", "{{release_id}}"]
+						},
+						"description": "Delete a release and all its patches.\n\n**Requires** `Authorization: Bearer <token>` header.\n\nReturns 204 No Content."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Release Notes",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"release_notes\": \"Bug fixes and performance improvements.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/release/{{release_id}}/notes",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "release", "{{release_id}}", "notes"]
+						},
+						"description": "Update release notes for a release.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Patches",
+			"item": [
+				{
+					"name": "Create Patch",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const res = pm.response.json();",
+									"    pm.collectionVariables.set('patch_id', res.id);",
+									"    console.log('Patch #' + res.number + ' created');",
+									"    console.log('Patch ID:', res.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "metadata",
+									"value": "{\n    \"release_id\": \"{{release_id}}\",\n    \"channel\": \"stable\"\n}",
+									"type": "text"
+								},
+								{
+									"key": "artifact",
+									"type": "file",
+									"src": "",
+									"description": "The patch binary (full libapp.so or bidiff+zstd)"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/patches",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "patches"]
+						},
+						"description": "Upload a new patch for a release.\n\n**Requires** `Authorization: Bearer <token>` header.\n\nPatch number is auto-incremented. A default 100% rollout is created."
+					},
+					"response": []
+				},
+				{
+					"name": "List Patches",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/patches/{{release_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "patches", "{{release_id}}"]
+						},
+						"description": "List all patches for a release.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				},
+				{
+					"name": "Toggle Patch Active/Inactive",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"active\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/patches/{{patch_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "patches", "{{patch_id}}"]
+						},
+						"description": "Toggle a patch active or inactive.\n\n**Requires** `Authorization: Bearer <token>` header.\n\nInactive patches are not returned by the check endpoint."
+					},
+					"response": []
+				},
+				{
+					"name": "Rollback (Deactivate Latest Patch)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/releases/{{app_id}}/1.0.0/android/rollback",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "releases", "{{app_id}}", "1.0.0", "android", "rollback"]
+						},
+						"description": "Deactivate the latest active patch for a specific release version + platform.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Device (Public)",
+			"item": [
+				{
+					"name": "Check for Update",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"if (res.patch_available) {",
+									"    pm.collectionVariables.set('patch_id', res.download_url.split('/').pop());",
+									"    console.log('Update available! Patch #' + res.patch_number);",
+									"} else {",
+									"    console.log('App is up to date');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/check?app_id={{app_id}}&platform=android&release_version=1.0.0&patch_number=0&device_id={{device_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "check"],
+							"query": [
+								{
+									"key": "app_id",
+									"value": "{{app_id}}"
+								},
+								{
+									"key": "platform",
+									"value": "android"
+								},
+								{
+									"key": "release_version",
+									"value": "1.0.0"
+								},
+								{
+									"key": "patch_number",
+									"value": "0"
+								},
+								{
+									"key": "device_id",
+									"value": "{{device_id}}"
+								},
+								{
+									"key": "channel",
+									"value": "stable",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Check if a patch update is available.\n\n**Public endpoint** — called by the SDK on app launch.\n\nRollout rules are evaluated server-side based on device_id hash."
+					},
+					"response": [
+						{
+							"name": "Update Available",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"patch_available\": true,\n    \"patch_number\": 1,\n    \"download_url\": \"/api/v1/download/cfb5bf45-...\",\n    \"hash\": \"beac0370916acd...\",\n    \"size_bytes\": 7668656\n}"
+						},
+						{
+							"name": "Up to Date",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"patch_available\": false\n}"
+						}
+					]
+				},
+				{
+					"name": "Download Patch",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/download/{{patch_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "download", "{{patch_id}}"]
+						},
+						"description": "Download a patch binary.\n\n**Public endpoint.**\n\nReturns raw binary with `Content-Type: application/octet-stream` and `X-Artifact-Hash` header."
+					},
+					"response": []
+				},
+				{
+					"name": "Report Analytics Event",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"app_id\": \"{{app_id}}\",\n    \"device_id\": \"{{device_id}}\",\n    \"platform\": \"android\",\n    \"release_version\": \"1.0.0\",\n    \"patch_number\": 1,\n    \"event_type\": \"boot_success\",\n    \"arch\": \"arm64-v8a\",\n    \"os_version\": \"Android 14\",\n    \"device_model\": \"Google Pixel 9a\",\n    \"flutter_engine\": \"3.27.0\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/analytics",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "analytics"]
+						},
+						"description": "Report a device event with enriched device metadata.\n\n**Public endpoint.**\n\nEvent types: `app_open`, `boot_success`, `update_applied`, `update_failed`, `patch_downloaded`, `patch_rollback`"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Feature Flags",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/flags/{{app_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "flags", "{{app_id}}"]
+						},
+						"description": "Get all feature flags for an app.\n\n**Public endpoint.**"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Analytics",
+			"item": [
+				{
+					"name": "Get Analytics (Global)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analytics",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "analytics"]
+						},
+						"description": "Get aggregated analytics for all your apps.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				},
+				{
+					"name": "Get App Analytics",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analytics/app/{{app_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "analytics", "app", "{{app_id}}"]
+						},
+						"description": "Get analytics scoped to a specific app.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Analytics CSV",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/analytics/app/{{app_id}}/export",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "analytics", "app", "{{app_id}}", "export"]
+						},
+						"description": "Export raw analytics data as CSV.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Devices",
+			"item": [
+				{
+					"name": "List Devices",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/devices?page=1&per_page=50",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "devices"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "per_page",
+									"value": "50"
+								}
+							]
+						},
+						"description": "List all unique devices with latest state. Supports filtering by platform, arch, app_id.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				},
+				{
+					"name": "List Devices (Filtered)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/devices?page=1&per_page=50&platform=android&arch=arm64-v8a",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "devices"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "per_page",
+									"value": "50"
+								},
+								{
+									"key": "platform",
+									"value": "android"
+								},
+								{
+									"key": "arch",
+									"value": "arm64-v8a"
+								}
+							]
+						},
+						"description": "List devices filtered by platform and architecture.\n\n**Requires** `Authorization: Bearer <token>` header."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

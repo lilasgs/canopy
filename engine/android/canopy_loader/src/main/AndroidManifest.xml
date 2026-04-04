@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.canopy.loader">
+
+    <!-- No permissions needed: we only read/write within the app's private data directory -->
+
+</manifest>

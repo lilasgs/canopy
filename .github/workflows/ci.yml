@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  server:
+    name: Server (Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - run: cargo check --manifest-path server/Cargo.toml
+      - run: cargo clippy --manifest-path server/Cargo.toml -- -D warnings
+      - run: cargo test --manifest-path server/Cargo.toml
+
+  updater:
+    name: Updater (Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: updater
+      - run: cargo check --manifest-path updater/Cargo.toml
+      - run: cargo clippy --manifest-path updater/Cargo.toml -- -D warnings
+      - run: cargo test --manifest-path updater/Cargo.toml
+
+  diff-tool:
+    name: Diff Tool (Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/diff
+      - run: cargo check --manifest-path tools/diff/Cargo.toml
+      - run: cargo test --manifest-path tools/diff/Cargo.toml
+
+  cli:
+    name: CLI (Dart)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: cd cli && dart pub get
+      - run: cd cli && dart analyze
+      - run: cd cli && dart test
+
+  sdk:
+    name: SDK (Flutter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: cd sdk && flutter pub get
+      - run: cd sdk && flutter analyze
+      - run: cd sdk && flutter test
+
+  dashboard:
+    name: Dashboard (React)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: cd dashboard && npm ci
+      - run: cd dashboard && npm run build

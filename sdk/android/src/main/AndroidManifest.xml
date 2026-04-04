@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.canopy.sdk">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!--
+          CanopyInitProvider auto-initializes the snapshot manager before
+          the Flutter engine starts. The low authorities value ensures it
+          runs early in the ContentProvider initialization order.
+        -->
+        <provider
+            android:name="dev.canopy.sdk.CanopyInitProvider"
+            android:authorities="${applicationId}.canopy-init"
+            android:exported="false"
+            android:initOrder="100" />
+    </application>
+
+</manifest>

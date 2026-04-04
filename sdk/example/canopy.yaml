@@ -1,0 +1,4 @@
+app_id: "your-app-id-from-canopy-init"
+app_name: "example"
+server_url: "http://localhost:8080"
+public_key: "your-public-key-from-canopy-init"

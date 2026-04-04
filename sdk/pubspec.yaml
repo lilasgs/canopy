@@ -1,0 +1,40 @@
+name: canopy
+description: "Open-source code push for Flutter. Push Dart code updates to your apps instantly — without app store reviews. Self-hosted, no engine fork."
+version: 0.1.0
+homepage: https://gitlab.com/Lilas7/canopy
+repository: https://gitlab.com/Lilas7/canopy
+issue_tracker: https://gitlab.com/Lilas7/canopy/-/issues
+topics:
+  - code-push
+  - ota-update
+  - hot-update
+  - flutter-plugin
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ffi: ^2.1.0
+  path_provider: ^2.1.0
+  http: ^1.2.0
+  crypto: ^3.0.0
+  package_info_plus: ^8.0.0
+  shared_preferences: ^2.2.0
+  yaml: ^3.1.0
+  web: ^1.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.canopy.sdk
+        pluginClass: CanopySdkPlugin
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.0

@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+group 'dev.canopy.loader'
+version '0.1.0'
+
+android {
+    namespace 'dev.canopy.loader'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 24  // Required: dlopen from app data dir needs API 24+
+        targetSdk 34
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+dependencies {
+    // Flutter engine embedding (provided by the host app)
+    compileOnly "io.flutter:flutter_embedding_release:1.0.0-+"
+
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+    implementation "androidx.annotation:annotation:1.7.1"
+
+    testImplementation "junit:junit:4.13.2"
+    androidTestImplementation "androidx.test.ext:junit:1.1.5"
+}

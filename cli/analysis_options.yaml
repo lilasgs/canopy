@@ -1,0 +1,14 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  errors:
+    sort_constructors_first: ignore
+    prefer_const_declarations: ignore
+    prefer_const_constructors: ignore
+    unnecessary_library_name: ignore
+    unnecessary_string_interpolations: ignore
+
+linter:
+  rules:
+    - prefer_final_locals
+    - unawaited_futures

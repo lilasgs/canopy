@@ -1,0 +1,61 @@
+# Dart
+.dart_tool/
+.packages
+build/
+# pubspec.lock is committed for applications (cli) but ignored for packages (sdk)
+sdk/pubspec.lock
+*.dart.js
+*.dart.js.map
+
+# Claude
+.claude/
+claude.md
+.claude/settings.local.json
+
+
+# Rust
+target/
+# Cargo.lock is committed for applications (server) but ignored for libraries (updater, tools/diff)
+updater/Cargo.lock
+tools/diff/Cargo.lock
+
+# Node
+node_modules/
+dist/
+.next/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Keys (never commit private keys)
+*.pem
+*.key
+!public_key.pem
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Docker volumes
+/data/
+
+# Server runtime storage (created at runtime)
+server/storage/
+
+# Logs
+*.log
+CLAUDE.md

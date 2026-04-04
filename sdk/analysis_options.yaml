@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - lib/src/platform/ios_updater.dart
+  errors:
+    prefer_const_constructors: ignore
+    curly_braces_in_flow_control_structures: ignore
+    unnecessary_library_name: ignore
+
+linter:
+  rules:
+    prefer_const_declarations: true
+    avoid_print: true
+    prefer_single_quotes: true
